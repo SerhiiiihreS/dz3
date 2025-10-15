@@ -1,24 +1,95 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import {useRef, useEffect} from "react";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { View, Text, StyleSheet, SafeAreaView, FlatList, Image,Animated } from "react-native";
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+const personaje = [
+ {nombre: "Naruto", imagen: require("../assets/images/personaje/naruto.jpg"),clan:"Uzumaki"},
+ {nombre: "Sasuke", imagen: require("../assets/images/personaje/sasuke.jpg"),clan:"Uchiha"},
+ {nombre: "Sakura", imagen: require("../assets/images/personaje/sakura.jpg"),clan:"Haruno"},
+ {nombre: "Kakashi", imagen: require("../assets/images/personaje/kakashi.jpg"),clan:"Hatake"},
+ {nombre: "Itachi", imagen: require("../assets/images/personaje/itachi.jpg"),clan:"Uchiha"},
+  {nombre: "Gaara", imagen: require("../assets/images/personaje/gaara.jpg"),clan:"Sabaku no Gaara"},
+];
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+const fadeAnim=useRef(personaje.map(() => new Animated.Value(0))).current;
 
+useEffect(() => {
+  Animated.stagger(500, 
+    fadeAnim.map(anim => 
+      Animated.timing(anim, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      })
+    )
+  ).start();
+}, [fadeAnim]);
+
+const renderItem = ({ item, index }) => (
+  <Animated.View style={{ ...styles.item, opacity: fadeAnim[index] }}>
+    <Image source={item.imagen} style={styles.itemImage} />
+    <Text style={styles.itemText}>{item.nombre}</Text>
+    <Text style={styles.itemText}>{item.clan}</Text>
+  </Animated.View>
+);  
+
+
+
+export default function Layout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+
+    <>
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={personaje}
+        renderItem={renderItem}
+        keyExtractor={(item, index) => index.toString()}
+        numColumns={2}
+        contentContainerStyle={{ alignItems: 'center' }}
+      />
+    </SafeAreaView>
+    </>
+
+    );
 }
+
+const styles = StyleSheet.create({
+  container:{
+     flex:1, 
+     justifyContent:"center",
+      alignItems:"center",
+      backgroundColor:"#f6f474ff",
+      rowGap:10,
+      flexDirection:"row",
+    borderColor:"#000", 
+    borderWidth:1,
+    margin:10,
+    borderRadius:8,
+  },
+  item:{
+    width:150,
+    height:200,
+    borderRadius:8,
+    borderColor:"#000",
+    borderWidth:1,
+    margin:10,
+    display:"flex",
+    justifyContent:"center",
+    alignItems:"center",
+    flexDirection:"column",
+    backgroundColor:"#61dafb",
+    padding:20,
+  },
+  itemText:{
+    fontSize:20,
+    color:"#000",
+  },
+  itemImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 8,
+    marginBottom: 10,
+  }
+});
+
+
